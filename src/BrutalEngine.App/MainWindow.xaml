@@ -1,0 +1,637 @@
+<Window x:Class="BrutalEngine.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:skia="clr-namespace:SkiaSharp.Views.WPF;assembly=SkiaSharp.Views.WPF"
+        xmlns:vm="clr-namespace:BrutalEngine.App.ViewModels"
+        Title="BRUTAL ENGINE // FORENSIC IMAGING WORKBENCH v2.0"
+        Icon="logo.png"
+        Width="1600" Height="1000"
+        MinWidth="1024" MinHeight="600"
+        WindowState="Maximized"
+        Style="{StaticResource BrutalWindowStyle}">
+
+    <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Ctrl" Command="{Binding NewProjectCommand}" />
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding OpenImageCommand}" />
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveSidecarCommand}" />
+        <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}" />
+        <KeyBinding Key="Y" Modifiers="Ctrl" Command="{Binding RedoCommand}" />
+        <KeyBinding Key="OemPlus" Modifiers="Ctrl" Command="{Binding ZoomInCommand}" />
+        <KeyBinding Key="OemMinus" Modifiers="Ctrl" Command="{Binding ZoomOutCommand}" />
+        <KeyBinding Key="D0" Modifiers="Ctrl" Command="{Binding ZoomFitCommand}" />
+        <KeyBinding Key="D1" Modifiers="Ctrl" Command="{Binding ZoomActualCommand}" />
+        <KeyBinding Key="E" Modifiers="Ctrl" Command="{Binding ExportCommand}" />
+        <KeyBinding Key="F5" Command="{Binding VerifyIntegrityCommand}" />
+        <KeyBinding Key="G" Modifiers="Ctrl" Command="{Binding ToggleGridCommand}" />
+        <KeyBinding Key="R" Modifiers="Ctrl+Alt" Command="{Binding ToggleRulersCommand}" />
+        <!-- Tool shortcuts -->
+        <KeyBinding Key="V" Command="{Binding SetToolCommand}" CommandParameter="Move" />
+        <KeyBinding Key="M" Command="{Binding SetToolCommand}" CommandParameter="Marquee" />
+        <KeyBinding Key="L" Command="{Binding SetToolCommand}" CommandParameter="Lasso" />
+        <KeyBinding Key="W" Command="{Binding SetToolCommand}" CommandParameter="MagicWand" />
+        <KeyBinding Key="P" Command="{Binding SetToolCommand}" CommandParameter="Pen" />
+        <KeyBinding Key="B" Command="{Binding SetToolCommand}" CommandParameter="Brush" />
+        <KeyBinding Key="U" Command="{Binding SetToolCommand}" CommandParameter="ShapeBuilder" />
+        <KeyBinding Key="T" Command="{Binding SetToolCommand}" CommandParameter="TextHorizontal" />
+        <KeyBinding Key="C" Command="{Binding SetToolCommand}" CommandParameter="Crop" />
+        <KeyBinding Key="I" Command="{Binding SetToolCommand}" CommandParameter="Eyedropper" />
+        <KeyBinding Key="G" Command="{Binding SetToolCommand}" CommandParameter="Gradient" />
+        <KeyBinding Key="Z" Command="{Binding SetToolCommand}" CommandParameter="Zoom" />
+        <KeyBinding Key="H" Command="{Binding SetToolCommand}" CommandParameter="Hand" />
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ═══ TOP TOOLBAR ═══ -->
+        <Border Grid.Row="0" Background="{StaticResource BrutalPanelBrush}"
+                BorderBrush="{StaticResource BrutalBorderBrush}" BorderThickness="0,0,0,1"
+                Padding="8,6">
+            <DockPanel>
+                <!-- Logo -->
+                <TextBlock DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Run Text="▮ BRUTAL" FontSize="16" FontWeight="Black" Foreground="{StaticResource BrutalAccentBrush}" />
+                    <Run Text="ENGINE" FontSize="16" FontWeight="Light" Foreground="{StaticResource BrutalTextBrush}" />
+                    <Run Text=" v2.0" FontSize="10" Foreground="{StaticResource BrutalTextDimBrush}" />
+                </TextBlock>
+
+                <!-- Toolbar buttons -->
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+                    <Button Content="🆕 NEW" Style="{StaticResource BrutalButton}"
+                            Command="{Binding NewProjectCommand}" Margin="0,0,2,0" ToolTip="Ctrl+N" />
+                    <Button Content="⊞ OPEN" Style="{StaticResource BrutalButton}" 
+                            Command="{Binding OpenImageCommand}" Margin="0,0,2,0" ToolTip="Ctrl+O" />
+                    <Button Content="💾 SAVE" Style="{StaticResource BrutalButton}"
+                            Command="{Binding SaveSidecarCommand}" Margin="0,0,2,0" ToolTip="Ctrl+S" />
+                    <Button Content="📤 PNG" Style="{StaticResource BrutalButton}"
+                            Command="{Binding ExportCommand}" Margin="0,0,2,0" ToolTip="Ctrl+E" />
+                    <Button Content="📄 PDF" Style="{StaticResource BrutalButton}"
+                            Command="{Binding ExportPdfCommand}" Margin="0,0,2,0" ToolTip="Export PDF" />
+                    <Button Content="🔷 SVG" Style="{StaticResource BrutalButton}"
+                            Command="{Binding ExportSvgCommand}" Margin="0,0,2,0" ToolTip="Export SVG" />
+
+                    <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="24" Margin="6,0" />
+
+                    <Button Content="↩ UNDO" Style="{StaticResource BrutalButton}"
+                            Command="{Binding UndoCommand}" Margin="0,0,2,0" ToolTip="Ctrl+Z" />
+                    <Button Content="↪ REDO" Style="{StaticResource BrutalButton}"
+                            Command="{Binding RedoCommand}" Margin="0,0,2,0" ToolTip="Ctrl+Y" />
+
+                    <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="24" Margin="6,0" />
+
+                    <Button Content="🔍+" Style="{StaticResource BrutalButton}"
+                            Command="{Binding ZoomInCommand}" Margin="0,0,2,0" Width="40" />
+                    <Button Content="🔍-" Style="{StaticResource BrutalButton}"
+                            Command="{Binding ZoomOutCommand}" Margin="0,0,2,0" Width="40" />
+                    <Button Content="FIT" Style="{StaticResource BrutalButton}"
+                            Command="{Binding ZoomFitCommand}" Margin="0,0,2,0" />
+                    <Button Content="1:1" Style="{StaticResource BrutalButton}"
+                            Command="{Binding ZoomActualCommand}" Margin="0,0,2,0" />
+
+                    <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="24" Margin="6,0" />
+
+                    <Button Content="🔒 VERIFY" Style="{StaticResource BrutalButton}"
+                            Command="{Binding VerifyIntegrityCommand}" Margin="0,0,2,0" ToolTip="F5" />
+                    <Button Content="⚡ BATCH" Style="{StaticResource BrutalButton}"
+                            Command="{Binding BatchProcessCommand}" Margin="0,0,2,0" />
+                    <Button Content="💾 VERSION" Style="{StaticResource BrutalButton}"
+                            Command="{Binding SaveVersionCommand}" Margin="0,0,2,0" ToolTip="Save version snapshot" />
+
+                    <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="24" Margin="6,0" />
+
+                    <ToggleButton x:Name="GridToggle" Content="⊞ GRID" IsChecked="{Binding IsGridVisible, Mode=OneWay}"
+                            Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource SurfaceDark}" BorderBrush="{DynamicResource Border}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Padding="8,4" Margin="0,0,2,0" ToolTip="Ctrl+G"
+                            Click="OnGridToggle" />
+                    <ToggleButton x:Name="RulerToggle" Content="📏 RULER" IsChecked="{Binding AreRulersVisible, Mode=OneWay}"
+                            Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource SurfaceDark}" BorderBrush="{DynamicResource Border}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Padding="8,4" Margin="0,0,2,0" ToolTip="Ctrl+Alt+R"
+                            Click="OnRulerToggle" />
+                    <ToggleButton x:Name="SnapToggle" Content="🧲 SNAP" IsChecked="{Binding IsSnapEnabled, Mode=OneWay}"
+                            Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource SurfaceDark}" BorderBrush="{DynamicResource Border}" FontFamily="Consolas" FontSize="11" FontWeight="Bold" Padding="8,4" Margin="0,0,2,0"
+                            Click="OnSnapToggle" />
+                </StackPanel>
+
+                <!-- Right side: theme + integrity -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <Button Content="{Binding ThemeLabel}" Style="{StaticResource BrutalButton}"
+                            Command="{Binding ToggleThemeCommand}" Margin="0,0,8,0" />
+                    <Border CornerRadius="2" Padding="8,3" Margin="4,0"
+                            Background="{Binding IntegrityVerified, Converter={StaticResource BoolToBrushConverter}, FallbackValue={StaticResource BrutalDangerBrush}}">
+                        <TextBlock Text="{Binding IntegrityVerified, Converter={StaticResource BoolToIntegrityTextConverter}, FallbackValue=NO IMAGE}"
+                                   FontSize="11" FontWeight="Bold" Foreground="White" FontFamily="{StaticResource BrutalFont}" />
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- ═══ FEATURE BAR (TOOLS) ═══ -->
+        <Border Grid.Row="1" Background="{StaticResource BrutalPanelBrush}"
+                BorderBrush="{StaticResource BrutalBorderBrush}" BorderThickness="0,0,0,1"
+                Padding="8,3">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="TOOL:" Style="{StaticResource BrutalLabel}"
+                           VerticalAlignment="Center" Margin="0,0,6,0" />
+                <TextBlock DockPanel.Dock="Left" Text="{Binding ActiveToolName}" Style="{StaticResource BrutalValue}"
+                           VerticalAlignment="Center" FontWeight="Bold" Margin="0,0,12,0" />
+
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel Orientation="Horizontal">
+                        <!-- Selection -->
+                        <TextBlock Text="SEL" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <Button Content="↕ Move" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Move" ToolTip="V" Margin="0,0,1,0" />
+                        <Button Content="▢ Marquee" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Marquee" ToolTip="M" Margin="0,0,1,0" />
+                        <Button Content="◇ Lasso" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Lasso" ToolTip="L" Margin="0,0,1,0" />
+                        <Button Content="✦ Wand" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="MagicWand" ToolTip="W" Margin="0,0,1,0" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="20" Margin="6,0" />
+
+                        <!-- Drawing -->
+                        <TextBlock Text="DRAW" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <Button Content="✒ Pen" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Pen" ToolTip="P" Margin="0,0,1,0" />
+                        <Button Content="✏ Pencil" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Pencil" Margin="0,0,1,0" />
+                        <Button Content="🖌 Brush" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Brush" ToolTip="B" Margin="0,0,1,0" />
+                        <Button Content="◼ Shape" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="ShapeBuilder" ToolTip="U" Margin="0,0,1,0" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="20" Margin="6,0" />
+
+                        <!-- Text -->
+                        <TextBlock Text="TEXT" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <Button Content="T Horiz" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="TextHorizontal" ToolTip="T" Margin="0,0,1,0" />
+                        <Button Content="T⤓ Vert" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="TextVertical" Margin="0,0,1,0" />
+                        <Button Content="T▢ Box" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="TextBox" Margin="0,0,1,0" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="20" Margin="6,0" />
+
+                        <!-- Transform -->
+                        <TextBlock Text="XFORM" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <Button Content="⤡ Scale" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Scale" Margin="0,0,1,0" />
+                        <Button Content="↻ Rotate" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Rotate" Margin="0,0,1,0" />
+                        <Button Content="⬔ Skew" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Skew" Margin="0,0,1,0" />
+                        <Button Content="〰 Warp" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Warp" Margin="0,0,1,0" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="20" Margin="6,0" />
+
+                        <!-- Cutting -->
+                        <TextBlock Text="CUT" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <Button Content="✂ Crop" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Crop" ToolTip="C" Margin="0,0,1,0" />
+                        <Button Content="◫ Slice" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Slice" Margin="0,0,1,0" />
+                        <Button Content="✄ Scissor" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="ScissorCut" Margin="0,0,1,0" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="20" Margin="6,0" />
+
+                        <!-- Color -->
+                        <TextBlock Text="COLOR" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <Button Content="💧 Eye" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Eyedropper" ToolTip="I" Margin="0,0,1,0" />
+                        <Button Content="🪣 Fill" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="PaintBucket" Margin="0,0,1,0" />
+                        <Button Content="🌈 Grad" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Gradient" ToolTip="G" Margin="0,0,1,0" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="20" Margin="6,0" />
+
+                        <!-- Navigation -->
+                        <TextBlock Text="NAV" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <Button Content="🔍 Zoom" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Zoom" ToolTip="Z" Margin="0,0,1,0" />
+                        <Button Content="✋ Hand" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Hand" ToolTip="H" Margin="0,0,1,0" />
+                        <Button Content="📏 Measure" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Measure" Margin="0,0,1,0" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Width="1" Height="20" Margin="6,0" />
+
+                        <!-- Forensic -->
+                        <TextBlock Text="FORENSIC" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,3,0" />
+                        <Button Content="📝 Annotate" Style="{StaticResource BrutalButton}" Padding="6,3" FontSize="10"
+                                Command="{Binding SetToolCommand}" CommandParameter="Annotate" Margin="0,0,1,0" />
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ═══ ACTION TIMELINE BAR ═══ -->
+        <Border Grid.Row="2" Background="{StaticResource BrutalPanelBrush}"
+                BorderBrush="{StaticResource BrutalBorderBrush}" BorderThickness="0,0,0,1"
+                Padding="4,2">
+            <DockPanel>
+                <!-- Undo/Redo nav -->
+                <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,8,0">
+                    <Button Content="⏮" Style="{StaticResource BrutalButton}" Padding="4,2" FontSize="10"
+                            Command="{Binding UndoCommand}" ToolTip="Undo (Ctrl+Z)" Margin="0,0,2,0" />
+                    <Button Content="◀" Style="{StaticResource BrutalButton}" Padding="4,2" FontSize="10"
+                            Command="{Binding UndoCommand}" ToolTip="Step Back" Margin="0,0,2,0" />
+                    <Button Content="▶" Style="{StaticResource BrutalButton}" Padding="4,2" FontSize="10"
+                            Command="{Binding RedoCommand}" ToolTip="Step Forward" Margin="0,0,2,0" />
+                    <Button Content="⏭" Style="{StaticResource BrutalButton}" Padding="4,2" FontSize="10"
+                            Command="{Binding RedoCommand}" ToolTip="Redo (Ctrl+Y)" Margin="0,0,4,0" />
+                    <TextBlock Text="TIMELINE:" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="4,0,4,0" />
+                </StackPanel>
+
+                <!-- Crop action buttons (visible only when crop is active) -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                            Visibility="{Binding IsCropActive, Converter={StaticResource BoolToVisibleConverter}}" Margin="8,0,4,0">
+                    <Button Content="✓ APPLY CROP" Style="{StaticResource BrutalButton}" Padding="8,2" FontSize="10"
+                            Command="{Binding ApplyCropCommand}" Foreground="#33CC33" Margin="0,0,4,0" ToolTip="Enter" />
+                    <Button Content="✕ CANCEL" Style="{StaticResource BrutalButton}" Padding="8,2" FontSize="10"
+                            Command="{Binding CancelCropCommand}" Foreground="#CC2200" ToolTip="Escape" />
+                </StackPanel>
+
+                <!-- Selection info (visible only when selection is active) -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                            Visibility="{Binding IsSelectionActive, Converter={StaticResource BoolToVisibleConverter}}" Margin="8,0,4,0">
+                    <TextBlock Text="📐 SELECTION ACTIVE" Style="{StaticResource BrutalValue}" FontSize="10"
+                               Foreground="{StaticResource BrutalAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <Button Content="✕ CLEAR" Style="{StaticResource BrutalButton}" Padding="6,2" FontSize="10"
+                            Command="{Binding ClearSelectionCommand}" ToolTip="Escape / Delete" />
+                </StackPanel>
+
+                <!-- Scrollable action timeline -->
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                    <ItemsControl ItemsSource="{Binding HistoryEntries}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Margin="1,0" Padding="6,2" CornerRadius="2" Cursor="Hand"
+                                        BorderThickness="1" BorderBrush="{StaticResource BrutalBorderBrush}">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="{StaticResource BrutalSurfaceBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                    <Setter Property="Background" Value="{StaticResource BrutalAccentBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Border.InputBindings>
+                                        <MouseBinding MouseAction="LeftClick"
+                                                      Command="{Binding DataContext.JumpToHistoryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                      CommandParameter="{Binding Index}" />
+                                    </Border.InputBindings>
+                                    <TextBlock FontFamily="{StaticResource BrutalFont}" FontSize="9" VerticalAlignment="Center"
+                                               TextTrimming="CharacterEllipsis" MaxWidth="120">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{StaticResource BrutalTextBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                        <Setter Property="Foreground" Value="Black" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                        <Run Text="{Binding Description, Mode=OneWay}" />
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ═══ MAIN CONTENT ═══ -->
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="220" MinWidth="160" MaxWidth="360" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="280" MinWidth="200" MaxWidth="450" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ═══ LEFT PANEL: FILTERS ═══ -->
+            <Border Grid.Column="0" Background="{StaticResource BrutalPanelBrush}"
+                    BorderBrush="{StaticResource BrutalBorderBrush}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="▮ FILTERS &amp; TOOLS" Style="{StaticResource BrutalHeading}"
+                               Margin="12,10,12,4" />
+
+                    <!-- Edit log at bottom -->
+                    <DockPanel DockPanel.Dock="Bottom" Margin="8,4,8,8" MaxHeight="120">
+                        <TextBlock DockPanel.Dock="Top" Text="▮ EDIT LOG" Style="{StaticResource BrutalHeading}" Margin="4,0,0,4" />
+                        <ListBox ItemsSource="{Binding EditLog}" Style="{StaticResource BrutalListBox}"
+                                 FontSize="10" BorderThickness="1" />
+                    </DockPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="8,0,8,4">
+                        <StackPanel>
+                            <!-- ── INDUSTRIAL ── -->
+                            <TextBlock Text="INDUSTRIAL" Style="{StaticResource BrutalLabel}" Margin="4,4,0,4" />
+                            <Button Content="DENOISE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Denoise" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="SHARPEN" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Sharpen" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="HISTOGRAM EQ" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="HistogramEq" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="BRIGHTNESS/CONTRAST" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="BrightnessContrast" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="GRAYSCALE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Grayscale" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="INVERT" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Invert" Click="OnFilterButtonClick" Margin="0,1" />
+
+                            <!-- ── FORENSIC SUITE ── -->
+                            <TextBlock Text="FORENSIC SUITE" Style="{StaticResource BrutalLabel}" Margin="4,12,0,4" />
+                            <Button Content="EDGE DETECT" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="EdgeDetect" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="CANNY EDGE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="CannyEdge" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="SOBEL GRADIENT" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="SobelGradient" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="LAPLACIAN VARIANCE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="LaplacianVariance" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="RIDGE DETECTION" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="RidgeDetect" Click="OnFilterButtonClick" Margin="0,1" />
+
+                            <!-- ── VISIBILITY SUITE ── -->
+                            <TextBlock Text="VISIBILITY SUITE" Style="{StaticResource BrutalLabel}" Margin="4,12,0,4" />
+                            <Button Content="CLAHE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="CLAHE" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="DE-HAZE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="DeHaze" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="GAMMA CORRECTION" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="GammaCorrection" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="NL-MEANS DENOISE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="NLMeansDenoise" Click="OnFilterButtonClick" Margin="0,1" />
+
+                            <!-- ── THERMAL & FLUID ── -->
+                            <TextBlock Text="THERMAL &amp; FLUID" Style="{StaticResource BrutalLabel}" Margin="4,12,0,4" />
+                            <Button Content="THERMAL MAP" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="ThermalMap" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="ISOTHERMAL" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Isothermal" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="FLUID ISOLATION" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="FluidIsolation" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="RUST OVERLAY" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="RustOverlay" Click="OnFilterButtonClick" Margin="0,1" />
+
+                            <!-- ── ADJUST ── -->
+                            <TextBlock Text="ADJUSTMENTS" Style="{StaticResource BrutalLabel}" Margin="4,12,0,4" />
+                            <Button Content="HSL ADJUST" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="HSLAdjust" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="LEVELS" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Levels" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="CURVES" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Curves" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="VIGNETTE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Vignette" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="SEPIA" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Sepia" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="POSTERIZE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Posterize" Click="OnFilterButtonClick" Margin="0,1" />
+
+                            <!-- ── TRANSFORM ── -->
+                            <TextBlock Text="TRANSFORM" Style="{StaticResource BrutalLabel}" Margin="4,12,0,4" />
+                            <Button Content="RESIZE" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Resize" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="UPSCALE 2x" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Upscale" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="ROTATE 90° CW" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Rotate" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="FLIP HORIZONTAL" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Flip" Click="OnFilterButtonClick" Margin="0,1" />
+                            <Button Content="CROP" Style="{StaticResource BrutalButton}" HorizontalAlignment="Stretch"
+                                    Tag="Crop" Click="OnFilterButtonClick" Margin="0,1" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- Left splitter -->
+            <GridSplitter Grid.Column="1" Width="3" Background="{StaticResource BrutalBorderBrush}"
+                          HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+
+            <!-- ═══ CENTER: IMAGE VIEWPORT ═══ -->
+            <Border Grid.Column="2" Background="#0D0D0D" ClipToBounds="True">
+                <Grid>
+                    <skia:SKElement x:Name="SkiaCanvas" PaintSurface="OnPaintSurface"
+                                    MouseWheel="OnCanvasMouseWheel"
+                                    MouseDown="OnCanvasMouseDown"
+                                    MouseMove="OnCanvasMouseMove"
+                                    MouseUp="OnCanvasMouseUp" />
+
+                    <!-- Drop hint when no image loaded -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Visibility="{Binding CurrentImage, Converter={StaticResource NullToVisibleConverter}}">
+                        <TextBlock Text="▮" FontSize="64" Foreground="{StaticResource BrutalAccentBrush}"
+                                   HorizontalAlignment="Center" Margin="0,0,0,8" />
+                        <TextBlock Text="BRUTAL ENGINE" FontSize="28" FontWeight="Black"
+                                   Foreground="{StaticResource BrutalAccentBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="FORENSIC IMAGING WORKBENCH v2.0" FontSize="14"
+                                   Foreground="{StaticResource BrutalTextDimBrush}" HorizontalAlignment="Center"
+                                   Margin="0,4,0,20" />
+                        <TextBlock Text="[Ctrl+O] to import evidence" FontSize="12"
+                                   Foreground="{StaticResource BrutalTextDimBrush}" HorizontalAlignment="Center" />
+                        <TextBlock Text="All operations are non-destructive | 30 Filters | Layer System | Vector Engine" FontSize="10"
+                                   Foreground="{StaticResource BrutalTextDimBrush}" HorizontalAlignment="Center"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Right splitter -->
+            <GridSplitter Grid.Column="3" Width="3" Background="{StaticResource BrutalBorderBrush}"
+                          HorizontalAlignment="Center" VerticalAlignment="Stretch" />
+
+            <!-- ═══ RIGHT PANEL: LAYERS + HISTORY + METADATA ═══ -->
+            <Border Grid.Column="4" Background="{StaticResource BrutalPanelBrush}"
+                    BorderBrush="{StaticResource BrutalBorderBrush}" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10,8">
+
+                        <!-- ═══ LAYERS PANEL ═══ -->
+                        <TextBlock Text="▮ LAYERS" Style="{StaticResource BrutalHeading}" Margin="0,0,0,6" />
+
+                        <!-- Layer controls -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Button Content="＋ ADD" Style="{StaticResource BrutalButton}" Padding="6,2" FontSize="10"
+                                    Command="{Binding AddLayerCommand}" Margin="0,0,2,0" />
+                            <Button Content="✕ DEL" Style="{StaticResource BrutalButton}" Padding="6,2" FontSize="10"
+                                    Command="{Binding DeleteLayerCommand}" Margin="0,0,2,0" />
+                            <Button Content="⧉ DUP" Style="{StaticResource BrutalButton}" Padding="6,2" FontSize="10"
+                                    Command="{Binding DuplicateLayerCommand}" Margin="0,0,2,0" />
+                            <Button Content="▲" Style="{StaticResource BrutalButton}" Padding="6,2" FontSize="10"
+                                    Command="{Binding MoveLayerUpCommand}" Margin="0,0,2,0" />
+                            <Button Content="▼" Style="{StaticResource BrutalButton}" Padding="6,2" FontSize="10"
+                                    Command="{Binding MoveLayerDownCommand}" Margin="0,0,2,0" />
+                            <Button Content="⊻ MERGE" Style="{StaticResource BrutalButton}" Padding="6,2" FontSize="10"
+                                    Command="{Binding MergeDownCommand}" Margin="0,0,2,0" />
+                            <Button Content="⊟ FLAT" Style="{StaticResource BrutalButton}" Padding="6,2" FontSize="10"
+                                    Command="{Binding FlattenCommand}" />
+                        </StackPanel>
+
+                        <!-- Blend mode + opacity -->
+                        <Grid Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="80" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox Grid.Column="0" ItemsSource="{Binding BlendModeNames}"
+                                      SelectedIndex="{Binding SelectedBlendModeIndex}"
+                                      FontFamily="{StaticResource BrutalFont}" FontSize="10"
+                                      Background="{StaticResource BrutalSurfaceBrush}"
+                                      Foreground="{StaticResource BrutalTextBrush}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="4,0,0,0">
+                                <TextBlock Text="OP:" Style="{StaticResource BrutalLabel}" VerticalAlignment="Center" Margin="0,0,2,0" />
+                                <TextBlock Text="{Binding SelectedLayerOpacity, StringFormat='{}{0:F0}%'}" Style="{StaticResource BrutalValue}"
+                                           FontSize="10" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <Slider Minimum="0" Maximum="100" Value="{Binding SelectedLayerOpacity}"
+                                Style="{StaticResource BrutalSlider}" Margin="0,0,0,4" />
+
+                        <!-- Layer list -->
+                        <ListBox ItemsSource="{Binding Layers}" SelectedItem="{Binding SelectedLayer}"
+                                 Style="{StaticResource BrutalListBox}" MaxHeight="200" BorderThickness="1">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="2">
+                                        <Button DockPanel.Dock="Left" Content="{Binding Visible, Converter={StaticResource BoolToVisibilityIcon}}"
+                                                Style="{StaticResource BrutalButton}" Padding="2" FontSize="10" Width="20"
+                                                Command="{Binding DataContext.ToggleLayerVisibilityCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}" Margin="0,0,2,0" />
+                                        <Button DockPanel.Dock="Left" Content="{Binding Locked, Converter={StaticResource BoolToLockIcon}}"
+                                                Style="{StaticResource BrutalButton}" Padding="2" FontSize="10" Width="20"
+                                                Command="{Binding DataContext.ToggleLayerLockCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}" Margin="0,0,4,0" />
+                                        <TextBlock DockPanel.Dock="Right" FontSize="9" Foreground="{StaticResource BrutalTextDimBrush}"
+                                                   VerticalAlignment="Center" Margin="4,0,0,0">
+                                            <Run Text="{Binding Type, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource BrutalValue}" FontSize="11"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Margin="0,8" />
+
+                        <!-- ═══ HISTORY PANEL ═══ -->
+                        <TextBlock Text="▮ HISTORY" Style="{StaticResource BrutalHeading}" Margin="0,0,0,6" />
+                        <ListBox ItemsSource="{Binding HistoryEntries}" Style="{StaticResource BrutalListBox}"
+                                 MaxHeight="150" BorderThickness="1" FontSize="10">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="1" Cursor="Hand">
+                                        <DockPanel.InputBindings>
+                                            <MouseBinding MouseAction="LeftDoubleClick"
+                                                          Command="{Binding DataContext.JumpToHistoryCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          CommandParameter="{Binding Index}" />
+                                        </DockPanel.InputBindings>
+                                        <TextBlock DockPanel.Dock="Left" FontSize="9" Foreground="{StaticResource BrutalTextDimBrush}"
+                                                   Text="{Binding Timestamp, StringFormat='{}{0:HH:mm:ss}'}" Margin="0,0,6,0"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock DockPanel.Dock="Right" Text="●" Foreground="{StaticResource BrutalAccentBrush}"
+                                                   Visibility="{Binding IsCurrent, Converter={StaticResource BoolToVisibleConverter}}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource BrutalValue}" FontSize="10"
+                                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Margin="0,8" />
+
+                        <!-- ═══ IMAGE INFO ═══ -->
+                        <TextBlock Text="▮ IMAGE INFO" Style="{StaticResource BrutalHeading}" Margin="0,0,0,6" />
+
+                        <TextBlock Text="DIMENSIONS" Style="{StaticResource BrutalLabel}" Margin="0,2,0,1" />
+                        <TextBlock Text="{Binding ImageInfo, FallbackValue=--}" Style="{StaticResource BrutalValue}" />
+
+                        <TextBlock Text="SOURCE FILE" Style="{StaticResource BrutalLabel}" Margin="0,6,0,1" />
+                        <TextBlock Text="{Binding CurrentImage.SourcePath, FallbackValue=--}" Style="{StaticResource BrutalValue}"
+                                   TextWrapping="Wrap" FontSize="10" />
+
+                        <TextBlock Text="SHA-256 HASH" Style="{StaticResource BrutalLabel}" Margin="0,6,0,1" />
+                        <TextBlock Text="{Binding CurrentImage.Sha256Hash, FallbackValue=--}" Style="{StaticResource BrutalValue}"
+                                   TextWrapping="Wrap" FontSize="9" />
+
+                        <TextBlock Text="IMPORTED" Style="{StaticResource BrutalLabel}" Margin="0,6,0,1" />
+                        <TextBlock Text="{Binding CurrentImage.ImportedUtc, StringFormat='{}{0:yyyy-MM-dd HH:mm:ss} UTC', FallbackValue=--}"
+                                   Style="{StaticResource BrutalValue}" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Margin="0,8" />
+
+                        <!-- ═══ FORENSIC METADATA ═══ -->
+                        <TextBlock Text="▮ FORENSIC METADATA" Style="{StaticResource BrutalHeading}" Margin="0,0,0,6" />
+
+                        <TextBlock Text="INCIDENT ID" Style="{StaticResource BrutalLabel}" Margin="0,2,0,1" />
+                        <TextBox Text="{Binding CurrentImage.Metadata.IncidentId, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
+                                 Style="{StaticResource BrutalTextBox}" />
+
+                        <TextBlock Text="FACILITY CODE" Style="{StaticResource BrutalLabel}" Margin="0,6,0,1" />
+                        <TextBox Text="{Binding CurrentImage.Metadata.FacilityCode, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
+                                 Style="{StaticResource BrutalTextBox}" />
+
+                        <TextBlock Text="EQUIPMENT TAG" Style="{StaticResource BrutalLabel}" Margin="0,6,0,1" />
+                        <TextBox Text="{Binding CurrentImage.Metadata.EquipmentTag, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
+                                 Style="{StaticResource BrutalTextBox}" />
+
+                        <TextBlock Text="OPERATOR NOTES" Style="{StaticResource BrutalLabel}" Margin="0,6,0,1" />
+                        <TextBox Text="{Binding CurrentImage.Metadata.OperatorNotes, UpdateSourceTrigger=PropertyChanged, FallbackValue=''}"
+                                 Style="{StaticResource BrutalTextBox}" AcceptsReturn="True" TextWrapping="Wrap"
+                                 Height="60" VerticalScrollBarVisibility="Auto" />
+
+                        <Separator Style="{StaticResource BrutalSeparator}" Margin="0,8" />
+
+                        <!-- ═══ HARDWARE ═══ -->
+                        <TextBlock Text="▮ HARDWARE" Style="{StaticResource BrutalHeading}" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding HardwareInfoText, FallbackValue=Detecting...}" Style="{StaticResource BrutalValue}"
+                                   TextWrapping="Wrap" FontSize="10" LineHeight="16" Foreground="{StaticResource BrutalTextDimBrush}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- ═══ STATUS BAR ═══ -->
+        <Border Grid.Row="4" Style="{StaticResource BrutalStatusBar}">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Text="{Binding StatusText}"
+                           Style="{StaticResource BrutalValue}" FontSize="11"
+                           Foreground="{StaticResource BrutalAccentBrush}" />
+                <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontSize="10"
+                           Foreground="{StaticResource BrutalTextDimBrush}" VerticalAlignment="Center">
+                    <Run Text="OFFLINE" /><Run Text="  |  " />
+                    <Run Text="LOCAL-FIRST" /><Run Text="  |  " />
+                    <Run Text="FORENSIC GRADE" /><Run Text="  |  " />
+                    <Run Text="30 FILTERS" /><Run Text="  |  " />
+                    <Run Text="LAYERS" /><Run Text="  |  " />
+                    <Run Text="VECTORS" /><Run Text="  |  " />
+                    <Run Text="v2.0 by IGNACIO" />
+                </TextBlock>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
