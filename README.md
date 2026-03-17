@@ -6,6 +6,12 @@
 
 ---
 
+## Screenshot
+
+![BrutalEngine Screenshot](screenshot.png)
+
+---
+
 ## Quick Start
 
 ```powershell
